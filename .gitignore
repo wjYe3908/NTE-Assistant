@@ -1,0 +1,7 @@
+__pycache__/
+build/
+release/
+tests/media/
+tests/records/
+*.pyc
+tests/live_check.py
