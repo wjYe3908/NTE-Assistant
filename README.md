@@ -1,29 +1,43 @@
 <div align="center">
-<img src="docs/icon.png" width="76" alt="咖啡杯图标">
 
 # 异环助手 · NTE Assistant
 
-Windows 10 / 11 x64　·　咖啡店「店长特供」3-10　·　简体中文
+每日任务导航 · 硬币记 VI · 咖啡店营业
 
-**[⬇ 下载 ZIP 安装包](https://github.com/wjYe3908/NTE-Assistant/releases/download/v1.1.0/Coffee-Setup-1.1.0.zip)**　 · 　[直接下载 EXE](https://github.com/wjYe3908/NTE-Assistant/releases/download/v1.1.0/Coffee-Setup-1.1.0.exe)　 · 　[源码 ZIP](https://github.com/wjYe3908/NTE-Assistant/archive/refs/tags/v1.1.0.zip)
+Windows 10 / 11 x64　·　简体中文　·　16:9
 
-[版本说明与文件校验](https://github.com/wjYe3908/NTE-Assistant/releases/tag/v1.1.0)　 · 　[使用说明](#快速上手)　 · 　[反馈问题](https://github.com/wjYe3908/NTE-Assistant/issues)
+**[下载 EXE 安装程序](https://github.com/wjYe3908/NTE-Assistant/releases/download/v1.2.0-preview/Coffee-Setup-1.2.0-preview.exe)**　 · 　**[下载 ZIP 安装包](https://github.com/wjYe3908/NTE-Assistant/releases/download/v1.2.0-preview/Coffee-Setup-1.2.0-preview.zip)**
+
+[预览版说明与 SHA-256](https://github.com/wjYe3908/NTE-Assistant/releases/tag/v1.2.0-preview)　 · 　[每日任务指南](docs/daily.md)　 · 　[咖啡店稳定版](https://github.com/wjYe3908/NTE-Assistant/releases/tag/v1.1.0)　 · 　[反馈问题](https://github.com/wjYe3908/NTE-Assistant/issues)
 
 </div>
 
-ZIP 内含 `Coffee-Setup-1.1.0.exe`，解压后双击安装。已下载 EXE 的用户无需再下 ZIP。两种安装包均约 52 MiB，无需安装 Python。
-
-> [!IMPORTANT]
-> 本项目为非官方工具。自动运行会向游戏发送键鼠输入，领取奖励时会消耗活力。请先确认游戏规则允许使用自动化工具，并在首次运行时看护一局。按 **F8** 或切出游戏即可停止，已发出的操作无法撤回。
-
 ## 快速上手
 
-1. 安装后从桌面或开始菜单打开「异环助手」。使用简体中文、16:9 窗口或无边框模式，建议 1920×1080 或 2560×1440。
-2. 手动进入「店长特供」，选择 **3-10 钢！琴！家！**，确认营业界面有左侧锤子。助手不会寻路、选关或更换店员。
-3. 点击 **识别预览 15 秒**。确认左下角日志显示的关卡和活力与游戏一致。预览不会发送键鼠输入。
-4. 设置最多局数、保留活力和单局上限，点击 **自动运行**。游戏需保持前台，运行时请勿移动窗口或操作鼠标。
+1. 下载 **v1.2.0-preview** 的 EXE 或 ZIP，任选其一，约 53 MiB。ZIP 内含同一个安装程序和使用说明，解压后双击 EXE。无需安装 Python。预览版与稳定版分开安装。
+2. 打开简体中文的异环，手动登录并进入大世界。使用 16:9 窗口或无边框模式，建议 1920×1080 或 2560×1440。
+3. 打开「异环助手预览版」，在「每日任务」点击「识别预览」。确认游戏窗口和识别结果正确，再点击「开始执行」。
+4. 保持游戏在前台。按 **F8** 或切出游戏可停止任务。运行日志显示在游戏左下角，也可在侧栏查看。
 
-<p align="center"><img src="docs/gui.png" width="560" alt="助手主界面，包含局数、活力设置、预览和运行日志"></p>
+> [!IMPORTANT]
+> 本项目为非官方工具。请先确认游戏规则允许自动化操作。执行任务会发送键鼠输入，咖啡店领取会消耗活力。请保持看护，已经发出的操作无法撤回。
+
+## 每日任务
+
+内置流程无需自行录制。当前预览版提供分段辅助，尚未完成无人值守的整轮实机验证。
+
+| 步骤 | 助手会做什么 | 需要你做什么 |
+| --- | --- | --- |
+| 每日活跃度 | 用默认 F1 打开探索指南，核对 100 活跃度和五档领取标记 | 未完成时手动完成任务、领取奖励后重新启动 |
+| 硬币记 | 核对本性像素和地图目标，余额不足 40 点时停止 | 传送后靠近舞台，出现 F 提示时重新启动 |
+| 选择副本 | 从合订本切换到硬币记，核对 VI 难度和消耗后尝试进入 | 手动战斗、靠近魔术帽、按 F |
+| 结算 | 识别普通 40 点、双倍 80 点和余额不足提示 | 自行决定是否领取并退出。助手不会补充像素 |
+
+「自定义录制」可保存自己的点击流程，独立于内置任务。录制流程不会校验资源余额，请先手动预览。
+
+## 咖啡店营业
+
+从侧栏进入「咖啡店」，手动选择「店长特供」**3-10 钢！琴！家！**。先用「识别预览 15 秒」检查关卡和活力，再设置局数与上限并点击「自动运行」。
 
 ### 从哪里启动
 
@@ -44,7 +58,7 @@ ZIP 内含 `Coffee-Setup-1.1.0.exe`，解压后双击安装。已下载 EXE 的�
 助手默认以普通权限打开。当游戏以管理员权限运行时，自动操作可能需要同等权限。确认 Windows 提示后，重新点击自动运行。安装程序和助手未签名，若系统策略阻止运行，请联系管理员。
 
 **如何卸载？**  
-到 Windows「设置 → 应用 → 已安装的应用」中找到「异环助手」并卸载。
+到 Windows「设置 → 应用 → 已安装的应用」中找到「异环助手预览版」并卸载。
 
 ## 开发和测试
 
@@ -56,6 +70,7 @@ python src/main.py --check
 python src/main.py
 ```
 
+- `src/builtin.py` 实现内置流程，`src/daily.py` 负责自定义录制。运行 `python -m unittest discover -s tests` 检查流程，`python tests/check_dashboard.py` 检查窗口布局。
 - `src/coffee.py` 负责识别和营业流程，`src/runtime.py` 负责前台截图、输入与停止控制。任务注册表位于 `src/main.py`。
 - `python tests/test_overlay.py` 检查日志位置、置顶、穿透和焦点。`tests/replay.py` 依赖特定本地测试录屏及其余额、时间断言，公开仓库不含该录屏。
 - 构建安装包需另行安装 PyInstaller 和 NSIS 3，将 `makensis.exe` 加入 PATH，再运行 `packaging/build.ps1`。生成的安装程序位于 `release/`。

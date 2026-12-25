@@ -36,10 +36,11 @@ class Input(ctypes.Structure):
     _fields_ = [("kind",ctypes.c_ulong),("data",InputData)]
 
 
-def send_f(up=False):
-    event=Input(1,InputData(keyboard=KeyboardInput(0,0x21,8 | (2 if up else 0),0,0)))
+def send_key(name,up=False):
+    scan={"F":0x21,"F1":0x3b,"ESC":0x01}[name]
+    event=Input(1,InputData(keyboard=KeyboardInput(0,scan,8 | (2 if up else 0),0,0)))
     if ctypes.windll.user32.SendInput(1,ctypes.byref(event),ctypes.sizeof(event))!=1:
-        raise Stopped("Windows 未能发送 F，请检查游戏与助手的运行权限")
+        raise Stopped(f"Windows 未能发送 {name}，请检查游戏与助手的运行权限")
 
 
 def send_mouse(flags):
@@ -113,12 +114,12 @@ class Window:
 
     def act(self,action,size):
         self.guard()
-        if action=="F":
-            send_f()
+        if isinstance(action,str):
+            send_key(action)
             try:
                 sleep(.13)
             finally:
-                send_f(True)
+                send_key(action,True)
             return
         x,y,w,h = self.rect
         pt = x+round(action[0]*w/size[0]),y+round(action[1]*h/size[1])
@@ -134,7 +135,7 @@ class Window:
             send_mouse(key.MOUSEEVENTF_LEFTUP)
 
 
-def run(vision_factory,task,size,preview,stop,log,handle):
+def bind(stop,log,handle):
     ctypes.windll.user32.SetThreadDpiAwarenessContext(ctypes.c_void_p(-4))
     for i in range(120):
         check_stop(stop)
@@ -151,6 +152,12 @@ def run(vision_factory,task,size,preview,stop,log,handle):
     x,y,w,h = window.rect
     log(window.rect)
     log(f"已绑定 {w}×{h}，F8 停止")
+    return window
+
+
+def run(vision_factory,task,size,preview,stop,log,handle):
+    window=bind(stop,log,handle)
+    x,y,w,h=window.rect
     vision = vision_factory()
     previous = None
     unknown_since = None

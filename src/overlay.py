@@ -26,13 +26,13 @@ class LogOverlay:
         gui.SetWindowLong(self.hwnd,con.GWL_EXSTYLE,style | con.WS_EX_LAYERED |
                           con.WS_EX_TRANSPARENT | con.WS_EX_NOACTIVATE | con.WS_EX_TOOLWINDOW)
 
-    def begin(self, preview):
+    def begin(self, preview,title="咖啡店营业"):
         if self.timer is not None:
             self.root.after_cancel(self.timer)
         self.hide()
         self.lines.clear()
         self.body.config(text="")
-        self.head.config(text=("识别预览" if preview else "咖啡店营业")+"     ·     F8 停止")
+        self.head.config(text=("识别预览" if preview else title)+"     ·     F8 停止")
 
     def show(self, rect):
         x,y,w,h = rect
@@ -53,7 +53,7 @@ class LogOverlay:
         self.body.config(text="\n".join(self.lines))
 
     def finish(self):
-        self.head.config(text="咖啡店   ·   已停止")
+        self.head.config(text="异环助手   ·   已停止")
         self.timer = self.root.after(4000,self.hide)
 
     def hide(self):
