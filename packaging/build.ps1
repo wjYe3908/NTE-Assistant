@@ -14,6 +14,10 @@ try {
     if ($LASTEXITCODE) { throw 'Manifest failed' }
     & $compiler /INPUTCHARSET UTF8 /V3 packaging/setup.nsi
     if ($LASTEXITCODE) { throw 'NSIS failed' }
+    python tests/check_package.py
+    if ($LASTEXITCODE) { throw 'Installation test failed' }
+    python packaging/archive.py
+    if ($LASTEXITCODE) { throw 'ZIP verification failed' }
 } finally {
     Pop-Location
 }

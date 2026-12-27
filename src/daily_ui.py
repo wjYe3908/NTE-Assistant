@@ -1,22 +1,9 @@
-import os
-from pathlib import Path
 import tkinter as tk
 from tkinter import ttk,messagebox
 from daily import GROUPS,load
 
 
-def launch_game(dialog):
-    from launch import elevated,api
-    if elevated(api.GetCurrentProcess()):
-        messagebox.showinfo("启动游戏","请从桌面打开游戏，避免继承助手的管理员权限。",parent=dialog)
-        return
-    try:
-        os.startfile(str(Path.home()/"Desktop"/"启动异环.lnk"))
-    except OSError:
-        messagebox.showinfo("启动游戏","未找到可用的桌面快捷方式「启动异环.lnk」。请手动打开游戏。",parent=dialog)
-
-
-def recordings(box,start,buttons):
+def recordings(box,start,buttons,prefs):
     dialog=box.winfo_toplevel()
     selections={}
     indicators={}
@@ -32,6 +19,9 @@ def recordings(box,start,buttons):
                   "F8 取消。不要记录登录凭证、购买、补充或兑换操作。")
             if group=="pixels":
                 text+="\n\n硬币记每步先指向副本标题按 F6，再指向按钮按 F9。没有标题的战斗、结算页请手动处理。"
+            for old,action in (("F6","anchor"),("F9","mark"),("F10","end")):
+                text=text.replace(old,"{"+action+"}")
+            text=text.format(**{k:v[1] for k,v in prefs.keys.items()})
             if not messagebox.askokcancel("录制 · "+GROUPS[group],text,parent=dialog):
                 return
         else:

@@ -2,6 +2,7 @@
 import ctypes
 import re
 from time import monotonic,sleep
+from combat import ZHENHONG_WALK,ZHENHONG_WALK_SECONDS
 import win32api as api
 import win32gui as gui
 import win32con as key
@@ -37,7 +38,7 @@ class Input(ctypes.Structure):
 
 
 def send_key(name,up=False):
-    scan={"F":0x21,"F1":0x3b,"ESC":0x01}[name]
+    scan={"F":0x21,"F1":0x3b,"F5":0x3f,"ESC":0x01,"W":0x11,"A":0x1e,"D":0x20,"Q":0x10,"E":0x12}[name]
     event=Input(1,InputData(keyboard=KeyboardInput(0,scan,8 | (2 if up else 0),0,0)))
     if ctypes.windll.user32.SendInput(1,ctypes.byref(event),ctypes.sizeof(event))!=1:
         raise Stopped(f"Windows 未能发送 {name}，请检查游戏与助手的运行权限")
@@ -60,7 +61,7 @@ def is_game(hwnd):
                          gui.GetWindowText(hwnd).strip(),re.I) is not None)
 
 
-def find_game():
+def game_windows():
     matches = []
     def collect(hwnd, _):
         try:
@@ -69,10 +70,35 @@ def find_game():
         except gui.error:
             pass  # 枚举期间窗口可能已关闭
     gui.EnumWindows(collect,None)
+    return matches
+
+
+_selected=None
+
+
+def choose_game(handle=None):
+    global _selected
+    if handle is None:
+        _selected=None
+    else:
+        import win32process
+        if handle not in game_windows():
+            raise Stopped("所选异环窗口已关闭")
+        _selected=(handle,win32process.GetWindowThreadProcessId(handle))
+
+
+def find_game():
+    matches=game_windows()
+    if _selected is not None:
+        import win32process
+        handle,owner=_selected
+        if handle not in matches or win32process.GetWindowThreadProcessId(handle)!=owner:
+            raise Stopped("所选窗口已关闭，请到启动页重新选择")
+        return handle
     if not matches:
         raise Stopped("未找到异环，请先打开游戏")
     if len(matches)>1:
-        raise Stopped("发现多个异环窗口，请只保留一个")
+        raise Stopped("发现多个异环窗口，请到启动页选择")
     return matches[0]
 
 
@@ -114,10 +140,33 @@ class Window:
 
     def act(self,action,size):
         self.guard()
+        if action=="普攻":
+            pt=api.GetCursorPos()
+            if gui.WindowFromPoint(pt)!=self.handle:
+                raise Stopped("普攻目标被遮挡")
+            self.guard()
+            send_mouse(key.MOUSEEVENTF_LEFTDOWN)
+            try:
+                sleep(.05)
+            finally:
+                send_mouse(key.MOUSEEVENTF_LEFTUP)
+            return
+        if action==ZHENHONG_WALK:
+            send_key("W")
+            try:
+                deadline=monotonic()+ZHENHONG_WALK_SECONDS
+                while (remaining:=deadline-monotonic())>0:
+                    sleep(min(.035,remaining))
+                    self.guard()
+            finally:
+                send_key("W",True)
+            return
         if isinstance(action,str):
             send_key(action)
             try:
-                sleep(.13)
+                for _ in range(6 if action=="W" else 3):
+                    sleep(.043)
+                    self.guard()
             finally:
                 send_key(action,True)
             return

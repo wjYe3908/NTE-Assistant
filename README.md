@@ -2,36 +2,38 @@
 
 # 异环助手 · NTE Assistant
 
-每日任务导航 · 硬币记 VI · 咖啡店营业
+每日一条龙 · 硬币记 VI 连战 · 每日活跃度 · 咖啡店营业
 
 Windows 10 / 11 x64　·　简体中文　·　16:9
 
-**[下载 EXE 安装程序](https://github.com/wjYe3908/NTE-Assistant/releases/download/v1.2.0-preview/Coffee-Setup-1.2.0-preview.exe)**　 · 　**[下载 ZIP 安装包](https://github.com/wjYe3908/NTE-Assistant/releases/download/v1.2.0-preview/Coffee-Setup-1.2.0-preview.zip)**
+**[下载 EXE 安装程序 · 57.6 MiB](https://github.com/wjYe3908/NTE-Assistant/releases/download/v1.2.32-preview/Coffee-Setup-1.2.32-preview.exe)**　 · 　**[下载 ZIP 安装包 · 59.1 MiB](https://github.com/wjYe3908/NTE-Assistant/releases/download/v1.2.32-preview/Coffee-Setup-1.2.32-preview.zip)**
 
-[预览版说明与 SHA-256](https://github.com/wjYe3908/NTE-Assistant/releases/tag/v1.2.0-preview)　 · 　[每日任务指南](docs/daily.md)　 · 　[咖啡店稳定版](https://github.com/wjYe3908/NTE-Assistant/releases/tag/v1.1.0)　 · 　[反馈问题](https://github.com/wjYe3908/NTE-Assistant/issues)
+[v1.2.32-preview 发布说明与 SHA-256](https://github.com/wjYe3908/NTE-Assistant/releases/tag/v1.2.32-preview) · [图文说明](docs/daily.md) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/wjYe3908/NTE-Assistant/issues)
 
 </div>
 
+> [!IMPORTANT]
+> 全新安装的「每日一条龙」默认消耗本性像素，每局普通领取 40 点，预留 0 点，最多 9 局，不补充像素。只想检查画面时请选择「识别预览」。按 **F8** 或切出游戏可停止后续操作。
+
 ## 快速上手
 
-1. 下载 **v1.2.0-preview** 的 EXE 或 ZIP，任选其一，约 53 MiB。ZIP 内含同一个安装程序和使用说明，解压后双击 EXE。无需安装 Python。预览版与稳定版分开安装。
-2. 打开简体中文的异环，手动登录并进入大世界。使用 16:9 窗口或无边框模式，建议 1920×1080 或 2560×1440。
-3. 打开「异环助手预览版」，在「每日任务」点击「识别预览」。确认游戏窗口和识别结果正确，再点击「开始执行」。
-4. 保持游戏在前台。按 **F8** 或切出游戏可停止任务。运行日志显示在游戏左下角，也可在侧栏查看。
+1. 下载上方任一安装包。ZIP 含同一份 EXE 和使用说明，解压后双击 EXE。无需安装 Python。升级前请关闭助手，已有配置会保留。
+2. 手动登录简体中文客户端，使用 16:9 窗口或无边框模式。将真红放在 **3 号位并让她上场**，保持默认键位。
+3. 在大世界或胡迪尼的魔术舞台门口打开「每日任务 → 每日一条龙」。检查战斗策略、领取方式、预留和局数，先点「识别预览」，确认无误再点「开始执行」。
+4. 保持游戏在前台，左下角查看日志。需要记录过程时，启动前勾选「下次手动内置任务截图」。截图保存在本机，分享前请检查隐私信息。
 
-> [!IMPORTANT]
-> 本项目为非官方工具。请先确认游戏规则允许自动化操作。执行任务会发送键鼠输入，咖啡店领取会消耗活力。请保持看护，已经发出的操作无法撤回。
+## 每日一条龙
 
-## 每日任务
+| 阶段 | 默认行为 |
+| --- | --- |
+| 硬币记导航 | 打开探索指南，核对本性像素并前往魔术舞台。余额不足 40 点时跳过副本，继续检查每日活跃度。 |
+| 进入副本 | 选择硬币记 VI，按进场余额计算局数。例如 210 点可普通领取 5 次，剩余 10 点。 |
+| 战斗与领奖 | 确认真红的头像和出场状态，前进 3 秒后释放一次 E，持续普攻。胜利后寻找魔术帽，核对费用并领取。最后一局自动退出。 |
+| 每日活跃度 | 返回大世界后领取可用任务积分，满 100 分时尝试领取奖励并核对五档对勾。积分仍不足时提示接管。 |
 
-内置流程无需自行录制。当前预览版提供分段辅助，尚未完成无人值守的整轮实机验证。
+硬币记 VI 已在 2560×1440 下连续实测 5 局，普通领取 5 次并自动退出。退出后衔接活跃度和低余额跳过副本已通过模拟测试，尚待完整实机验证。其他队伍可在「战斗策略」中单独配置。详见[每日流程说明](docs/daily.md)。
 
-| 步骤 | 助手会做什么 | 需要你做什么 |
-| --- | --- | --- |
-| 每日活跃度 | 用默认 F1 打开探索指南，核对 100 活跃度和五档领取标记 | 未完成时手动完成任务、领取奖励后重新启动 |
-| 硬币记 | 核对本性像素和地图目标，余额不足 40 点时停止 | 传送后靠近舞台，出现 F 提示时重新启动 |
-| 选择副本 | 从合订本切换到硬币记，核对 VI 难度和消耗后尝试进入 | 手动战斗、靠近魔术帽、按 F |
-| 结算 | 识别普通 40 点、双倍 80 点和余额不足提示 | 自行决定是否领取并退出。助手不会补充像素 |
+本工具为非官方项目。使用前请确认游戏规则允许相关操作。自动化会发送键鼠输入，请保持看护，已经发出的操作无法撤回。
 
 「自定义录制」可保存自己的点击流程，独立于内置任务。录制流程不会校验资源余额，请先手动预览。
 
@@ -73,7 +75,7 @@ python src/main.py
 - `src/builtin.py` 实现内置流程，`src/daily.py` 负责自定义录制。运行 `python -m unittest discover -s tests` 检查流程，`python tests/check_dashboard.py` 检查窗口布局。
 - `src/coffee.py` 负责识别和营业流程，`src/runtime.py` 负责前台截图、输入与停止控制。任务注册表位于 `src/main.py`。
 - `python tests/test_overlay.py` 检查日志位置、置顶、穿透和焦点。`tests/replay.py` 依赖特定本地测试录屏及其余额、时间断言，公开仓库不含该录屏。
-- 构建安装包需另行安装 PyInstaller 和 NSIS 3，将 `makensis.exe` 加入 PATH，再运行 `packaging/build.ps1`。生成的安装程序位于 `release/`。
+- 构建安装包需另行安装 PyInstaller 和 NSIS 3，将 `makensis.exe` 加入 PATH，再运行 `packaging/build.ps1`。生成的安装程序和 ZIP 位于 `release/`。
 
 ## 许可
 

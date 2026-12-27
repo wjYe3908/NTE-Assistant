@@ -6,7 +6,8 @@ import numpy as np
 from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
-from builtin import Guide,run_route
+from builtin import Guide,run_route,MILESTONES
+from plans import Plan
 
 
 class GuideTests(unittest.TestCase):
@@ -24,6 +25,79 @@ class GuideTests(unittest.TestCase):
         cv.putText(frame,"3/360",(1710,69),cv.FONT_HERSHEY_SIMPLEX,1,255,2)
         return cv.cvtColor(frame,cv.COLOR_GRAY2BGR)
 
+    def test_world_notification_badges(self):
+        frame=np.zeros((1152,2048),np.uint8)
+        for name in ("hud4","bag","f1","hud3"):
+            x,y,tile=self.guide.tiles[name]
+            h,w=tile.shape
+            frame[y:y+h,x:x+w]=tile
+        def detect():
+            return self.guide.detect(cv.resize(cv.cvtColor(frame,cv.COLOR_GRAY2BGR),(2560,1440)))[0]
+        self.assertEqual(detect(),"游戏主界面")
+        frame[y:y+h,x:x+w]=0
+        self.assertEqual(detect(),"未知")
+
+    def test_activity_only_stops_before_materials(self):
+        for page in ("活跃奖励已领完","硬币记入口","魔术舞台交互","异象界域·硬币记 VI"):
+            with patch("builtin.Guide") as mock:
+                mock.return_value.detect.return_value=(page,"100/360")
+                run_route(lambda:None,self.fail,lambda s:None,False,iter(range(100)).__next__,activity_only=True)
+
+    def test_offset_bonus_requires_zero_and_red_stairs(self):
+        g=self.guide
+        frame=np.zeros((1152,2048,3),np.uint8)
+        for name in ("arenaExit","arenaHud","arenaBonus","arenaZero"):
+            x,y,t=g.tiles[name]
+            if name=="arenaBonus":
+                x-=34
+                y+=3
+            h,w=t.shape
+            frame[y:y+h,x:x+w]=t[:,:,None]
+        self.assertEqual(g.detect(frame)[0],"副本战斗")
+        for left in (740,1190):
+            frame[540:720,left:left+120]=(26,24,120)
+        self.assertEqual(g.detect(frame),("副本起点","0/4"))
+        frame[y:y+h,x:x+w]=0
+        self.assertEqual(g.detect(frame)[0],"副本战斗")
+
+    def test_prompt_when_f1_obscured(self):
+        g=self.guide
+        frame=np.zeros((1152,2048),np.uint8)
+        for name in ("bag","hud3","stageKey","stageLabel"):
+            x,y,t=g.tiles[name]
+            h,w=t.shape
+            frame[y:y+h,x:x+w]=t
+        frame=cv.cvtColor(frame,cv.COLOR_GRAY2BGR)
+        for title,expected in (("胡迪尼的魔术舞台","魔术舞台交互"),("领取纪念品","未知")):
+            with patch.object(g,"rec",return_value=([(title,.85)]*2,None)):
+                self.assertEqual(g.detect(frame)[0],expected)
+        with patch.object(g,"rec",return_value=([("胡迪尼的魔术舞台",.85),("未知",.8)],None)):
+            self.assertEqual(g.detect(frame)[0],"未知")
+
+    def test_night_stage_drift(self):
+        g=self.guide
+        frame=np.zeros((1152,2048,3),np.uint8)
+        frame[306:507,880:920]=frame[306:507,1140:1180]=(29,45,195)
+        tile=g.tiles["curtain"][2]
+        for scale in (1,1.16):
+            sample=cv.resize(tile,None,fx=scale,fy=scale)
+            h,w=sample.shape
+            g.frame=frame.copy()
+            g.gray=np.zeros(frame.shape[:2],np.uint8)
+            g.gray[155:155+h,879:879+w]=sample
+            self.assertTrue(g.stage_front())
+            g.frame[306:507,880:920]=0
+            self.assertFalse(g.stage_front())
+
+    def test_stage_reporting(self):
+        reports=[]
+        with patch("builtin.Guide") as mock:
+            mock.return_value.detect.side_effect=[("未知",None),("硬币记入口","60/360"),
+                                                   ("硬币记入口","60/360"),("本性像素不足",None)]
+            run_route(lambda:None,lambda _:None,lambda _:None,False,
+                      progress=lambda *args:reports.append(args))
+        self.assertEqual(reports,[(1,"硬币记入口"),(2,"本性像素不足")])
+
     def test_match(self):
         for w in (1280,1920,2560):
             frame=cv.resize(self.sample(),(w,w*9//16))
@@ -33,6 +107,39 @@ class GuideTests(unittest.TestCase):
         f=self.sample()
         f[630:700,860:990]=0
         self.assertNotEqual(self.guide.detect(f)[0],"硬币记入口")
+
+    def test_score_recognition(self):
+        for n in (20,40,60,80,100,0,65):
+            frame=np.zeros((1152,2048,3),np.uint8)
+            cv.putText(frame,str(n),(400,275),cv.FONT_HERSHEY_DUPLEX,2,(255,255,255),4)
+            self.guide.frame=frame
+            self.assertEqual(self.guide.activity_score(),str(n) if n in (0,20,40,60,80) else None,n)
+
+    def test_partial_gates(self):
+        from dataclasses import replace
+        plan=Plan(souvenir=True,payout="普通 40",leave=True,defer_activity=True)
+        for k in ("defer_activity","activity","travel","leave","enter","rewards","souvenir"):
+            self.assertFalse(replace(plan,**{k:False}).can_defer)
+        for detail in ("已确认 0/5 档对勾","活跃度 20/100 · 已确认 2/5 档对勾","活跃度 100/100 · 已确认 1/5 档对勾","活跃度 40/100 · 已确认 1/5 档对勾"):
+            with patch("builtin.Guide") as mock:
+                mock.return_value.detect.return_value=("每日活跃度",detail)
+                run_route(lambda:None,self.fail,lambda _:None,True,plan=plan)
+                run_route(lambda:None,self.fail,lambda _:None,False,plan=Plan())
+                if "40/100" not in detail:
+                    run_route(lambda:None,self.fail,lambda _:None,False,plan=plan)
+
+    def test_terminal_recheck(self):
+        from builtin import recheck_activity
+        from unittest.mock import Mock
+        for page,expected in [(("每日活跃度","活跃度 80/100 · 已确认 2/5 档对勾"),[]),
+                              (("异象界域·硬币记 VI","320/360"),[]),
+                              (("活跃奖励候选",(1755,258)),[(1755,258)])]:
+            actions=[]
+            g=Mock()
+            g.detect.return_value=page
+            result=recheck_activity(g,lambda:None,actions.append,lambda _:None,iter(range(100)).__next__,Plan(claim_activity=True),None,None)
+            self.assertEqual(actions,expected)
+            self.assertEqual(result,"待接管")
 
     def test_activity_requires_all_five(self):
         frame=np.zeros((1152,2048,3),np.uint8)
@@ -46,6 +153,40 @@ class GuideTests(unittest.TestCase):
             self.assertEqual(self.guide.detect(frame)[0],"每日活跃度")
             frame[235:283,x-24:x+24]=np.clip(tick[:,:,None]*pink/130,0,255)
         self.assertEqual(self.guide.detect(frame)[0],"活跃奖励已领完")
+
+    def test_activity_candidates(self):
+        frame=np.zeros((1152,2048,3),np.uint8)
+        for name in ("guide","close","activityTab","activityIcon","fullScore"):
+            x,y,t=self.guide.tiles[name]
+            h,w=t.shape
+            frame[y:y+h,x:x+w]=t[:,:,None]
+        for cx in MILESTONES:
+            cv.rectangle(frame,(cx-10,248),(cx+10,268),(255,255,255),-1)
+        for width in (1280,1920,2048,2560):
+            self.assertEqual(self.guide.detect(cv.resize(frame,(width,width*9//16))),("活跃奖励候选",(1755,258)))
+        no_score=frame.copy()
+        no_score[y:y+h,x:x+w]=0
+        self.assertEqual(self.guide.detect(no_score)[0],"每日活跃度")
+        frame[230:286,701:757]=255
+        self.assertEqual(self.guide.detect(frame)[0],"每日活跃度")
+
+    def test_activity_opt_in_guard(self):
+        target=("活跃奖励候选",(1755,258))
+        complete=("活跃奖励已领完","100/100")
+        for enabled,preview,expected in [(False,False,[]),(True,True,[]),(True,False,[(1755,258)])]:
+            actions=[]
+            with patch("builtin.Guide") as mock:
+                mock.return_value.detect.side_effect=[target]*5+[complete]*2
+                run_route(lambda:None,actions.append,lambda s:None,preview,iter(range(80)).__next__,
+                          plan=Plan(travel=False,claim_activity=enabled))
+            self.assertEqual(actions,expected)
+        with patch("builtin.Guide") as mock:
+            actions=[]
+            mock.return_value.detect.side_effect=[target]*2+[("游戏主界面",None)]*30
+            result=run_route(lambda:None,actions.append,lambda s:None,False,iter(range(80)).__next__,
+                             plan=Plan(claim_activity=True))
+            self.assertEqual(result,"待接管")
+            self.assertEqual(actions,[(1755,258)])
 
     def test_map_requires_verified_origin_and_cost(self):
         for balance,cost,expected in [(None,"40",[]),("6/360","40",[]),

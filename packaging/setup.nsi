@@ -3,15 +3,15 @@ Unicode true
 !include "LogicLib.nsh"
 !include "x64.nsh"
 Name "异环助手预览版"
-OutFile "..\release\Coffee-Setup-1.2.0-preview.exe"
+OutFile "..\build\Coffee-Setup-1.2.32-preview.exe"
 InstallDir "$LOCALAPPDATA\Programs\CoffeeAssistantPreview"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-SetCompressorDictSize 8
-BrandingText "异环助手预览版   1.2.0"
-VIProductVersion "1.2.0.0"
+SetCompressorDictSize 4
+BrandingText "异环助手预览版   1.2.32"
+VIProductVersion "1.2.32.0"
 VIAddVersionKey "ProductName" "异环助手预览版"
-VIAddVersionKey "FileVersion" "1.2.0"
+VIAddVersionKey "FileVersion" "1.2.32"
 VIAddVersionKey "FileDescription" "异环助手预览版安装程序"
 VIAddVersionKey "LegalCopyright" "Coffee Assistant"
 !define APPKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CoffeeAssistantPreview"
@@ -19,7 +19,7 @@ VIAddVersionKey "LegalCopyright" "Coffee Assistant"
 !define MUI_UNICON "..\src\assets\coffee.ico"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "安装异环助手预览版"
-!define MUI_WELCOMEPAGE_TEXT "此向导将为当前 Windows 用户安装异环助手预览版 1.2.0。$\r$\n$\r$\n安装位置$\r$\n$INSTDIR$\r$\n$\r$\n安装后可从桌面或开始菜单启动，无需另外安装 Python。升级前请先关闭已运行的助手。"
+!define MUI_WELCOMEPAGE_TEXT "此向导将为当前 Windows 用户安装异环助手预览版 1.2.32。$\r$\n$\r$\n安装位置$\r$\n$INSTDIR$\r$\n$\r$\n安装后可从桌面或开始菜单启动，无需另外安装 Python。升级前请先关闭已运行的助手。"
 !define MUI_WELCOMEPAGE_BUTTON "安装"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
@@ -45,7 +45,7 @@ Section
   CreateShortcut "$DESKTOP\异环助手预览版.lnk" "$INSTDIR\Coffee.exe"
   CreateShortcut "$SMPROGRAMS\异环助手预览版.lnk" "$INSTDIR\Coffee.exe"
   WriteRegStr HKCU "${APPKEY}" "DisplayName" "异环助手预览版"
-  WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "1.2.0"
+  WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "1.2.32"
   WriteRegStr HKCU "${APPKEY}" "DisplayIcon" "$INSTDIR\Coffee.exe"
   WriteRegStr HKCU "${APPKEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${APPKEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'

@@ -73,8 +73,12 @@ def load(group):
     return result
 
 
-def play(plans,capture,click,log,preview=False,clock=monotonic):
+def play(plans,capture,click,log,preview=False,clock=monotonic,*,cooldowns=None,identities=None):
+    completed=0
     for group,steps in plans:
+        key="record:"+group
+        if cooldowns and not preview and cooldowns.cooling(key,log):
+            continue
         log("开始 · "+GROUPS[group])
         for i,(step,tile) in enumerate(steps,1):
             start=clock()
@@ -91,6 +95,9 @@ def play(plans,capture,click,log,preview=False,clock=monotonic):
                 last=point
             if step["end"]:
                 log("已确认结束画面 · "+GROUPS[group])
+                completed+=1
+                if cooldowns and not preview:
+                    cooldowns.complete(key,log,(identities or {}).get(group))
                 continue
             if preview:
                 log(f"预览 {i}/{len(steps)-1} · 请手动点击 {point}")
@@ -105,10 +112,13 @@ def play(plans,capture,click,log,preview=False,clock=monotonic):
                     raise ValueError(f"第 {i} 步画面未切换，已停止")
                 missing=missing+1 if locate(capture(),step,tile) is None else 0
     log("每日流程结束")
+    return "已结束" if completed else "已跳过"
 
 
-def run_daily(groups,mode,stop,log,handle):
+def run_daily(groups,mode,stop,log,handle,keymap=None,*,cooldowns=None):
     from runtime import bind,api,key,mss
+    from cooldowns import signature
+    identities={g:signature("record:"+g) for g in groups} if cooldowns and mode=="auto" else {}
     plans=[] if mode=="record" else [(g,load(g)) for g in groups]
     window=bind(stop,log,handle)
     x,y,w,h=window.rect
@@ -120,26 +130,29 @@ def run_daily(groups,mode,stop,log,handle):
             window.guard()
             return cv2.cvtColor(cv2.resize(raw,SIZE,interpolation=cv2.INTER_AREA),cv2.COLOR_BGRA2GRAY)
         if mode!="record":
-            return play(plans,capture,lambda p:window.act(p,SIZE),log,mode=="preview")
-        log("指向按钮按 F9，再手动点击。F10 标记结束")
+            return play(plans,capture,lambda p:window.act(p,SIZE),log,mode=="preview",cooldowns=cooldowns,identities=identities)
+        from hotkeys import FUNCTIONS,validated
+        keys=keymap or validated({})
+        anchor_key,mark_key,end_key=(keys[k][1] for k in ("anchor","mark","end"))
+        log(f"指向按钮按 {mark_key}，再手动点击。{end_key} 标记结束")
         steps=[]
         anchor=None
         pixels=groups[0]=="pixels"
         if pixels:
-            log("每步先指向硬币记标题按 F6，再标记按钮")
+            log(f"每步先指向硬币记标题按 {anchor_key}，再标记按钮")
         held=False
         while True:
             frame=capture()
-            ending=bool(api.GetAsyncKeyState(key.VK_F10)&0x8000)
-            tagging=pixels and bool(api.GetAsyncKeyState(key.VK_F6)&0x8000)
-            down=ending or tagging or bool(api.GetAsyncKeyState(key.VK_F9)&0x8000)
+            ending=bool(api.GetAsyncKeyState(FUNCTIONS[end_key])&0x8000)
+            tagging=pixels and bool(api.GetAsyncKeyState(FUNCTIONS[anchor_key])&0x8000)
+            down=ending or tagging or bool(api.GetAsyncKeyState(FUNCTIONS[mark_key])&0x8000)
             if down and not held:
                 px,py=api.GetCursorPos()
                 try:
                     s=mark(frame,((px-x)*1280//w,(py-y)*720//h),ending)
                     if tagging:
                         anchor=s
-                        log("已标记副本，请指向本页按钮按 F9")
+                        log(f"已标记副本，请指向本页按钮按 {mark_key}")
                         held=True
                         continue
                     if steps and locate(frame,steps[-1],unpack(steps[-1])) is not None:
@@ -149,10 +162,10 @@ def run_daily(groups,mode,stop,log,handle):
                         log(f"已保存 {GROUPS[groups[0]]} · {len(steps)} 次点击")
                         return
                     if len(steps)>=100:
-                        raise ValueError("已达 100 步，请按 F10 结束")
+                        raise ValueError(f"已达 100 步，请按 {end_key} 结束")
                     if pixels:
                         if not anchor or not locate(frame,anchor,unpack(anchor)):
-                            raise ValueError("请先在本页指向硬币记标题按 F6")
+                            raise ValueError(f"请先在本页指向硬币记标题按 {anchor_key}")
                         if abs(anchor['x']-s['x'])<124 and abs(anchor['y']-s['y'])<48:
                             raise ValueError("标题和按钮应分开标记")
                         s['anchor']=anchor

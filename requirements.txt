@@ -4,3 +4,4 @@ rapidocr-onnxruntime==1.2.3
 onnxruntime
 mss>=10,<11
 pywin32
+pillow
